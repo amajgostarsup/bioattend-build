@@ -1,0 +1,37 @@
+
+name: Build BioAttend Docker Image
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and export image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          tags: bioattend:latest
+          outputs: type=docker,dest=${{ runner.temp }}/bioattend.tar
+          provenance: false
+
+      - name: Upload image archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: bioattend-linux-amd64
+          path: ${{ runner.temp }}/bioattend.tar
+          if-no-files-found: error
+          retention-days: 7
